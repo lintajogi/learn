@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aurora">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hello, World!</title>
+  <style>
+    :root {
+      --bg-base: #070913;
+      --bg-surface: rgba(15, 20, 38, 0.62);
+      --bg-surface-hover: rgba(22, 29, 54, 0.78);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --accent-1: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-3: #f472b6;
+      --glow-color: rgba(129, 140, 248, 0.35);
+      --orb-1: rgba(56, 189, 248, 0.32);
+      --orb-2: rgba(168, 85, 247, 0.28);
+      --orb-3: rgba(244, 114, 182, 0.24);
+      --pill-bg: rgba(255, 255, 255, 0.06);
+      --shadow-card: 0 25px 70px -15px rgba(0, 0, 0, 0.65);
+    }
+
+    [data-theme="sunset"] {
+      --bg-base: #120810;
+      --bg-surface: rgba(34, 15, 26, 0.65);
+      --bg-surface-hover: rgba(48, 20, 36, 0.8);
+      --text-primary: #fff7ed;
+      --text-secondary: #d6b4c2;
+      --border-subtle: rgba(255, 220, 200, 0.14);
+      --accent-1: #fb923c;
+      --accent-2: #f43f5e;
+      --accent-3: #facc15;
+      --glow-color: rgba(244, 63, 94, 0.35);
+      --orb-1: rgba(251, 146, 60, 0.32);
+      --orb-2: rgba(244, 63, 94, 0.3);
+      --orb-3: rgba(250, 204, 21, 0.2);
+      --pill-bg: rgba(255, 255, 255, 0.07);
+      --shadow-card: 0 25px 70px -15px rgba(0, 0, 0, 0.7);
+    }
+
+    [data-theme="paper"] {
+      --bg-base: #f1f5f9;
+      --bg-surface: rgba(255, 255, 255, 0.76);
+      --bg-surface-hover: rgba(255, 255, 255, 0.92);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --accent-1: #0284c7;
+      --accent-2: #6366f1;
+      --accent-3: #ec4899;
+      --glow-color: rgba(99, 102, 241, 0.22);
+      --orb-1: rgba(56, 189, 248, 0.26);
+      --orb-2: rgba(129, 140, 248, 0.24);
+      --orb-3: rgba(244, 114, 182, 0.2);
+      --pill-bg: rgba(15, 23, 42, 0.05);
+      --shadow-card: 0 25px 60px -15px rgba(15, 23, 42, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      transition: background-color 0.45s ease, color 0.35s ease;
+    }
+
+    /* Ambient floating gradient orbs */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.85;
+      will-change: transform;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: min(55vw, 560px);
+      height: min(55vw, 560px);
+      background: var(--orb-1);
+      top: -12%;
+      left: -8%;
+    }
+
+    .orb-2 {
+      width: min(50vw, 500px);
+      height: min(50vw, 500px);
+      background: var(--orb-2);
+      bottom: -14%;
+      right: -6%;
+      animation-delay: -6s;
+      animation-duration: 22s;
+    }
+
+    .orb-3 {
+      width: min(40vw, 400px);
+      height: min(40vw, 400px);
+      background: var(--orb-3);
+      top: 40%;
+      left: 52%;
+      animation-delay: -11s;
+      animation-duration: 26s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(4%, 6%, 0) scale(1.08); }
+      100% { transform: translate3d(-5%, -3%, 0) scale(0.95); }
+    }
+
+    /* Subtle grid overlay */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(var(--border-subtle) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(circle at 50% 50%, black 25%, transparent 78%);
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, black 25%, transparent 78%);
+      opacity: 0.35;
+    }
+
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Main Stage */
+    .stage {
+      position: relative;
+      z-index: 3;
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1.25rem;
+      perspective: 1200px;
+    }
+
+    .card-wrapper {
+      width: 100%;
+      max-width: 720px;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out;
+    }
+
+    .card {
+      position: relative;
+      border-radius: 28px;
+      padding: clamp(2rem, 5vw, 3.5rem);
+      background: var(--bg-surface);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+
+    /* Animated top border highlight */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: linear-gradient(125deg, var(--accent-1), var(--accent-2), var(--accent-3), var(--accent-1));
+      background-size: 250% 250%;
+      animation: gradientFlow 8s linear infinite;
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    /* Cursor spotlight inside card */
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        480px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        var(--glow-color),
+        transparent 65%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .card:hover::after {
+      opacity: 0.45;
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Header Bar */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 2.25rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .theme-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .theme-btn.active {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--glow-color);
+    }
+
+    /* Hero Typography */
+    .hero {
+      position: relative;
+      z-index: 2;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent-1);
+      margin-bottom: 0.9rem;
+    }
+
+    .greeting-title {
+      font-size: clamp(2.6rem, 7vw, 4.6rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+      background: linear-gradient(135deg, var(--text-primary) 20%, var(--accent-1) 55%, var(--accent-3) 95%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerText 6s ease-in-out infinite alternate;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      margin-bottom: 0.75rem;
+    }
+
+    .greeting-title.switching {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    @keyframes shimmerText {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 2.2vw, 1.16rem);
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 54ch;
+      margin-bottom: 2rem;
+    }
+
+    .lang-meta {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em;
+      color: var(--accent-2);
+      background: var(--pill-bg);
+      padding: 0.15rem 0.55rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      margin-right: 0.4rem;
+    }
+
+    /* Language Selector Chips */
+    .lang-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 2.2rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .lang-chip {
+      border: 1px solid var(--border-subtle);
+      background: var(--pill-bg);
+      color: var(--text-secondary);
+      padding: 0.48rem 0.9rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .lang-chip:hover {
+      transform: translateY(-2px);
+      color: var(--text-primary);
+      border-color: var(--accent-1);
+    }
+
+    .lang-chip.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.22));
+      color: var(--text-primary);
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 1px var(--accent-1) inset;
+    }
+
+    /* Interactive Action Bar */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-subtle);
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      border: none;
+      border-radius: 14px;
+      padding: 0.85rem 1.4rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));
+      background-size: 180% 180%;
+      cursor: pointer;
+      box-shadow: 0 10px 28px -6px var(--glow-color);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-position 0.4s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      background-position: 100% 50%;
+      box-shadow: 0 14px 32px -6px var(--glow-color);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-radius: 14px;
+      padding: 0.85rem 1.25rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--pill-bg);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-2);
+      background: var(--bg-surface-hover);
+    }
+
+    .telemetry {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .wave-hand {
+      display: inline-block;
+      transform-origin: 70% 70%;
+      animation: wave 2.6s ease-in-out infinite;
+    }
+
+    @keyframes wave {
+      0%, 60%, 100% { transform: rotate(0deg); }
+      10% { transform: rotate(16deg); }
+      20% { transform: rotate(-10deg); }
+      30% { transform: rotate(14deg); }
+      40% { transform: rotate(-6deg); }
+      50% { transform: rotate(8deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb, .card::before, .status-dot, .greeting-title, .wave-hand {
+        animation: none !important;
+      }
+      .card-wrapper {
+        transform: none !important;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .card {
+        border-radius: 22px;
+        padding: 1.5rem;
+      }
+      .actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn-group {
+        width: 100%;
+      }
+      .btn-primary, .btn-secondary {
+        flex: 1;
+        justify-content: center;
+      }
+      .telemetry {
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <main class="stage">
+    <div class="card-wrapper" id="card-wrapper">
+      <section class="card" id="hero-card" aria-label="Hello World Showcase">
+        <header class="top-bar">
+          <div class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="time-greeting">Good day</span>
+            <span>&middot;</span>
+            <span id="live-clock">--:--:--</span>
+          </div>
+
+          <div class="theme-switcher" role="group" aria-label="Color theme">
+            <button class="theme-btn active" data-theme-target="aurora">Aurora</button>
+            <button class="theme-btn" data-theme-target="sunset">Sunset</button>
+            <button class="theme-btn" data-theme-target="paper">Paper</button>
+          </div>
+        </header>
+
+        <div class="hero">
+          <div class="eyebrow">
+            <span class="wave-hand" aria-hidden="true">&#128075;</span>
+            <span>Interactive Greeting</span>
+          </div>
+
+          <h1 class="greeting-title" id="greeting-text">Hello, World!</h1>
+
+          <p class="subtitle" id="greeting-subtitle">
+            <span class="lang-meta" id="lang-code">EN</span>
+            A clean, self-contained HTML canvas with fluid gradients, reactive particles, and 3D glassmorphism. Click anywhere or hit celebrate!
+          </p>
+        </div>
+
+        <div class="lang-grid" id="lang-grid" role="tablist" aria-label="Choose greeting language"></div>
+
+        <footer class="actions">
+          <div class="btn-group">
+            <button class="btn-primary" id="celebrate-btn" type="button">
+              <span>&#10024; Celebrate</span>
+            </button>
+            <button class="btn-secondary" id="copy-btn" type="button">
+              <span id="copy-label">Copy Greeting</span>
+            </button>
+          </div>
+
+          <div class="telemetry">
+            <span id="burst-counter">Bursts: 0</span>
+            <span>&bull;</span>
+            <span id="cursor-coords">x: 0, y: 0</span>
+          </div>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const greetings = [
+        { code: "EN", label: "English", text: "Hello, World!", note: "The classic timeless greeting across software and the web." },
+        { code: "ES", label: "Español", text: "¡Hola, Mundo!", note: "Warm greetings from the Spanish-speaking world." },
+        { code: "FR", label: "Français", text: "Bonjour, le Monde !", note: "A crisp hello crafted with French elegance." },
+        { code: "JA", label: "日本語", text: "こんにちは、世界！", note: "Konnichiwa, Sekai — greeting the world from Japan." },
+        { code: "HI", label: "हिन्दी", text: "नमस्ते, दुनिया!", note: "Namaste, Duniya — welcoming the world in Hindi." },
+        { code: "KO", label: "한국어", text: "안녕하세요, 세계!", note: "Annyeonghaseyo, Segye — bright greetings in Korean." },
+        { code: "DE", label: "Deutsch", text: "Hallo, Welt!", note: "Precision and warmth in classic German." },
+        { code: "IT", label: "Italiano", text: "Ciao, Mondo!", note: "Effortless Italian charm right in your browser." }
+      ];
+
+      const root = document.documentElement;
+      const cardWrapper = document.getElementById("card-wrapper");
+      const heroCard = document.getElementById("hero-card");
+      const greetingText = document.getElementById("greeting-text");
+      const greetingSubtitle = document.getElementById("greeting-subtitle");
+      const langGrid = document.getElementById("lang-grid");
+      const liveClock = document.getElementById("live-clock");
+      const timeGreeting = document.getElementById("time-greeting");
+      const celebrateBtn = document.getElementById("celebrate-btn");
+      const copyBtn = document.getElementById("copy-btn");
+      const copyLabel = document.getElementById("copy-label");
+      const burstCounter = document.getElementById("burst-counter");
+      const cursorCoords = document.getElementById("cursor-coords");
+      const themeButtons = document.querySelectorAll(".theme-btn");
+
+      let currentGreeting = greetings[0];
+      let bursts = 0;
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Render language chips
+      greetings.forEach((item, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `lang-chip${index === 0 ? " active" : ""}`;
+        btn.textContent = item.label;
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", index === 0 ? "true" : "false");
+        btn.addEventListener("click", () => selectGreeting(item, btn));
+        langGrid.appendChild(btn);
+      });
+
+      function selectGreeting(item, activeBtn) {
+        if (currentGreeting.code === item.code) return;
+        currentGreeting = item;
+
+        document.querySelectorAll(".lang-chip").forEach((chip) => {
+          chip.classList.remove("active");
+          chip.setAttribute("aria-selected", "false");
+        });
+        activeBtn.classList.add("active");
+        activeBtn.setAttribute("aria-selected", "true");
+
+        greetingText.classList.add("switching");
+        setTimeout(() => {
+          greetingText.textContent = item.text;
+          greetingSubtitle.innerHTML = `<span class="lang-meta">${item.code}</span>${item.note}`;
+          greetingText.classList.remove("switching");
+        }, 180);
+      }
+
+      // Live clock & time-aware greeting
+      function updateClock() {
+        const now = new Date();
+        const hours = now.getHours();
+        const label =
+          hours < 12 ? "Good morning" :
+          hours < 17 ? "Good afternoon" :
+          hours < 21 ? "Good evening" : "Good night";
+
+        timeGreeting.textContent = label;
+        liveClock.textContent = now.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // Theme switching
+      themeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const theme = btn.dataset.themeTarget;
+          root.setAttribute("data-theme", theme);
+          themeButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      // Copy greeting
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(currentGreeting.text);
+          copyLabel.textContent = "Copied!";
+        } catch {
+          copyLabel.textContent = currentGreeting.text;
+        }
+        setTimeout(() => {
+          copyLabel.textContent = "Copy Greeting";
+        }, 1600);
+      });
+
+      // Card 3D tilt + spotlight
+      if (!prefersReducedMotion) {
+        window.addEventListener("mousemove", (e) => {
+          cursorCoords.textContent = `x: ${e.clientX}, y: ${e.clientY}`;
+
+          const rect = heroCard.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          heroCard.style.setProperty("--mouse-x", `${x}px`);
+          heroCard.style.setProperty("--mouse-y", `${y}px`);
+
+          const centerX = window.innerWidth / 2;
+          const centerY = window.innerHeight / 2;
+          const rotateY = ((e.clientX - centerX) / centerX) * 5;
+          const rotateX = -((e.clientY - centerY) / centerY) * 5;
+          cardWrapper.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        });
+
+        window.addEventListener("mouseleave", () => {
+          cardWrapper.style.transform = "rotateX(0deg) rotateY(0deg)";
+        });
+      }
+
+      // Interactive Particle Canvas + Celebration Bursts
+      const canvas = document.getElementById("particle-canvas");
+      const ctx = canvas.getContext("2d");
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener("resize", () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const pointer = { x: width / 2, y: height / 2, active: false };
+      window.addEventListener("mousemove", (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+      });
+
+      function getAccentPalette() {
+        const styles = getComputedStyle(root);
+        return [
+          styles.getPropertyValue("--accent-1").trim() || "#38bdf8",
+          styles.getPropertyValue("--accent-2").trim() || "#818cf8",
+          styles.getPropertyValue("--accent-3").trim() || "#f472b6"
+        ];
+      }
+
+      const ambientParticles = Array.from({ length: prefersReducedMotion ? 16 : 48 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        radius: Math.random() * 2 + 1
+      }));
+
+      const burstParticles = [];
+
+      function spawnBurst(originX, originY, count = 42) {
+        bursts += 1;
+        burstCounter.textContent = `Bursts: ${bursts}`;
+        const palette = getAccentPalette();
+
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const speed = Math.random() * 5.5 + 2.2;
+          burstParticles.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.2,
+            size: Math.random() * 4 + 2,
+            alpha: 1,
+            decay: Math.random() * 0.018 + 0.012,
+            color: palette[i % palette.length]
+          });
+        }
+      }
+
+      celebrateBtn.addEventListener("click", (e) => {
+        const rect = celebrateBtn.getBoundingClientRect();
+        spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 54);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        spawnBurst(e.clientX, e.clientY, 28);
+      });
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        const palette = getAccentPalette();
+        const isPaper = root.getAttribute("data-theme") === "paper";
+        const lineRgb = isPaper ? "99, 102, 241" : "148, 163, 184";
+
+        // Draw ambient constellation
+        for (let i = 0; i < ambientParticles.length; i++) {
+          const p = ambientParticles[i];
+          if (!prefersReducedMotion) {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0 || p.x > width) p.vx *= -1;
+            if (p.y < 0 || p.y > height) p.vy *= -1;
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = palette[i % palette.length];
+          ctx.globalAlpha = isPaper ? 0.42 : 0.55;
+          ctx.fill();
+
+          for (let j = i + 1; j < ambientParticles.length; j++) {
+            const q = ambientParticles[j];
+            const dx = p.x - q.x;
+            const dy = p.y - q.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(${lineRgb}, ${(1 - dist / 130) * 0.22})`;
+              ctx.lineWidth = 1;
+              ctx.globalAlpha = 1;
+              ctx.stroke();
+            }
+          }
+
+          if (pointer.active) {
+            const dx = p.x - pointer.x;
+            const dy = p.y - pointer.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 160) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(pointer.x, pointer.y);
+              ctx.strokeStyle = `rgba(${lineRgb}, ${(1 - dist / 160) * 0.3})`;
+              ctx.lineWidth = 1;
+              ctx.globalAlpha = 1;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Draw celebration bursts
+        for (let i = burstParticles.length - 1; i >= 0; i--) {
+          const bp = burstParticles[i];
+          bp.x += bp.vx;
+          bp.y += bp.vy;
+          bp.vy += 0.08;
+          bp.vx *= 0.985;
+          bp.alpha -= bp.decay;
+
+          if (bp.alpha <= 0) {
+            burstParticles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = bp.alpha;
+          ctx.fillStyle = bp.color;
+          ctx.beginPath();
+          ctx.arc(bp.x, bp.y, bp.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    })();
+  </script>
+</body>
+</html>
